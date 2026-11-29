@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0a59f7" />
+  <title>LanDrop 局传 v2.0 — 鸿蒙快传</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="mobile-shell">
+    <header class="mobile-header">
+      <div class="brand" style="gap:10px;">
+        <div class="brand-logo" style="width:34px;height:34px;font-size:15px;">⚡</div>
+        <div>
+          <div style="font-weight:700;font-size:15px;">LanDrop 局传</div>
+          <div class="brand-sub">
+            <span id="mConnDot" class="status-dot offline"></span>
+            <span id="mPcName">正在连接电脑...</span>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-secondary btn-sm" id="mEditNameBtn">📱 <span id="mDeviceName">鸿蒙手机</span></button>
+    </header>
+
+    <!-- PIN Pairing Gate -->
+    <section id="pinGate" class="pin-gate-card" style="display:none;">
+      <div style="font-size:38px;">🔐</div>
+      <div style="font-size:18px;font-weight:700;">输入电脑端 4 位配对码</div>
+      <div style="font-size:13px;color:var(--text-muted);" id="pinGateHint">配对一次后自动记住本机，下次打开免密秒连</div>
+      <input
+        type="tel"
+        inputmode="numeric"
+        maxlength="6"
+        id="pinInput"
+        class="pin-input-big"
+        placeholder="0000"
+      />
+      <div id="pinError" style="color:var(--danger);font-size:12.5px;min-height:18px;"></div>
+      <button class="btn btn-primary" id="pairSubmitBtn" style="padding:12px;font-size:15px;">验证并连接</button>
+    </section>
+
+    <!-- Main Mobile Content -->
+    <main id="mobileMain" class="mobile-body" style="display:none;">
+      <!-- 4 Big HarmonyOS Action Tiles -->
+      <div class="quick-grid" style="grid-template-columns:repeat(4,1fr);gap:8px;">
+        <button class="quick-tile" id="mPickFileBtn" style="padding:13px 6px;">
+          <div class="tile-icon">📁</div>
+          <span>传文件</span>
+        </button>
+        <button class="quick-tile" id="mPickFolderBtn" style="padding:13px 6px;">
+          <div class="tile-icon" style="background:rgba(99,102,241,0.12);">📂</div>
+          <span>传目录</span>
+        </button>
+        <button class="quick-tile" id="mPickPhotoBtn" style="padding:13px 6px;">
+          <div class="tile-icon" style="background:rgba(16,185,129,0.12);">🖼️</div>
+          <span>传图片</span>
+        </button>
+        <button class="quick-tile" id="mFocusTextBtn" style="padding:13px 6px;">
+          <div class="tile-icon" style="background:rgba(245,158,11,0.14);">📝</div>
+          <span>发文字</span>
+        </button>
+      </div>
+      <input type="file" id="mFileInput" multiple hidden />
+      <input type="file" id="mFolderInput" webkitdirectory directory multiple hidden />
+      <input type="file" id="mPhotoInput" accept="image/*" multiple hidden />
+
+      <!-- Quick Text Card -->
+      <section class="composer-card" style="padding:12px;">
+        <textarea
+          id="mTextInput"
+          class="composer-textarea"
+          placeholder="输入文字或粘贴链接，瞬间同步到电脑剪贴板…"
+          rows="2"
+        ></textarea>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button class="btn btn-secondary btn-sm" id="mPasteBtn">📋 粘贴</button>
+          <button class="btn btn-primary btn-sm" id="mSendTextBtn">发送到电脑</button>
+        </div>
+      </section>
+
+      <!-- Active Upload / Download Progress -->
+      <section id="mTransferBox" class="transfers-panel" style="display:none;"></section>
+
+      <!-- Shared Feed -->
+      <div class="section-head" style="padding:0 4px;">
+        <span>实时共享流（支持视频/音频零下载播放）</span>
+        <span id="mFeedCount">0 条</span>
+      </div>
+      <section id="mFeedList" class="feed-list"></section>
+    </main>
+  </div>
+
+  <!-- Incoming Files from PC Confirmation Modal -->
+  <div class="modal-backdrop" id="mIncomingModal">
+    <div class="modal-box">
+      <div class="modal-title">
+        <span>📥 电脑发来文件</span>
+        <span class="pill pill-blue" id="mIncSize">0 B</span>
+      </div>
+      <div style="font-size:13px;color:var(--text-secondary);">
+        <strong id="mIncSender">Windows 电脑</strong> 向你发送了以下文件：
+      </div>
+      <div id="mIncFiles" style="max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;"></div>
+      <div class="modal-footer">
+        <button class="btn btn-danger" id="mIncRejectBtn">拒绝</button>
+        <button class="btn btn-primary" id="mIncAcceptBtn">接受并下载</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Streaming Media Preview Modal (Image / Video / Audio / PDF) -->
+  <div class="modal-backdrop" id="mLightbox">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:12px;max-width:94vw;">
+      <div id="mLightboxBody" style="display:flex;justify-content:center;align-items:center;"></div>
+      <div style="display:flex;gap:10px;">
+        <a id="mLightboxSave" class="btn btn-primary" download>保存到本机</a>
+        <button class="btn btn-secondary" id="mLightboxClose">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="/js/mobile.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "LanDrop 局域网极速传输客户端"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "LanDrop 局传主入口"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "LanDrop 局传"
+    }
+  ]
+}

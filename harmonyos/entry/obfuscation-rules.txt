@@ -1,0 +1,5 @@
+# LanDrop HarmonyOS NEXT Release Obfuscation & Size Optimization Rules
+# Keep JSON property names intact while shrinking code size & stripping debug logs
+-enable-toplevel-obfuscation
+-compact
+-remove-log

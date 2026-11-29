@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LanDrop 局传 v3.0 — Windows &amp; 鸿蒙超轻多端极速快传</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">⚡</div>
+        <div>
+          <div class="brand-title">LanDrop 局传 <span style="font-size:11px;font-weight:600;color:var(--primary);">v3.0 超轻版</span></div>
+          <div class="brand-sub">
+            <span id="connDot" class="status-dot"></span>
+            <span id="selfNameLabel">正在连接...</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- QR Code & PIN Pairing Card -->
+      <div class="qr-card">
+        <div class="qr-top">
+          <div class="qr-thumb-wrap" id="qrThumbBtn" title="点击放大二维码">
+            <img id="qrThumb" alt="扫码连接" />
+          </div>
+          <div class="qr-meta">
+            <div class="qr-meta-title">鸿蒙扫码即连</div>
+            <div class="qr-meta-desc">首次扫码配对后自动记住，下次免密秒连</div>
+            <div class="pin-row" id="pinRow">
+              <span style="font-size:12px;color:var(--text-muted)">PIN</span>
+              <span class="pin-badge" id="pinValue">----</span>
+              <button class="icon-btn" id="refreshPinBtn" title="刷新 PIN 码">↻</button>
+              <button class="icon-btn" id="copyUrlBtn" title="复制连接地址">📋</button>
+            </div>
+          </div>
+        </div>
+        <div class="ip-row">
+          <select id="ipSelect" class="ip-select" title="切换局域网网卡 IP"></select>
+        </div>
+      </div>
+
+      <!-- Online Peers (Multi-Select: Windows + HarmonyOS) -->
+      <div class="section-head">
+        <span>局域网设备 (<span id="peerCount">0</span>)</span>
+        <div style="display:flex;gap:4px;">
+          <button class="btn btn-secondary btn-sm" id="addPeerBtn" title="手动添加另一台 Windows 或鸿蒙设备 IP">➕ IP</button>
+          <button class="btn btn-secondary btn-sm" id="scanPeersBtn">🔍 扫描</button>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:6px;flex-wrap:wrap;" id="quickPeerFilters">
+        <button class="btn btn-secondary btn-sm" data-pick-group="all" style="font-size:11.5px;padding:3px 8px;">全选</button>
+        <button class="btn btn-secondary btn-sm" data-pick-group="windows" style="font-size:11.5px;padding:3px 8px;">💻 仅 Windows</button>
+        <button class="btn btn-secondary btn-sm" data-pick-group="harmonyos" style="font-size:11.5px;padding:3px 8px;">📱 仅鸿蒙</button>
+      </div>
+
+      <div class="peers-list" id="peersList">
+        <div class="peer-item active" data-id="all">
+          <div class="peer-avatar">📡</div>
+          <div class="peer-info">
+            <div class="peer-name">所有已连接设备</div>
+            <div class="peer-sub">广播发送至当前配对设备</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar Footer -->
+      <div class="sidebar-footer">
+        <button class="btn btn-secondary btn-sm" id="openFolderBtn" title="打开文件保存目录">📁 保存目录</button>
+        <button class="btn btn-secondary btn-sm" id="openSettingsBtn" title="安全与参数设置">⚙️ 设置</button>
+        <button class="icon-btn" id="themeToggleBtn" title="切换深色/浅色主题">🌓</button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <span style="font-weight:700;font-size:15px;">局域网极速快传</span>
+          <span class="target-chip" id="targetChip">发送目标：所有已连接设备</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button class="btn btn-secondary btn-sm" id="openPickupModalBtn">🎫 取件码 (<span id="pickupCount">0</span>)</button>
+          <span class="pill pill-green" id="securityBadge">🔒 PIN + 确认已开启</span>
+        </div>
+      </header>
+
+      <div class="workspace-scroll">
+        <!-- Composer / Drop Zone -->
+        <section class="composer-card">
+          <div class="drop-strip" id="dropStrip">
+            <div class="drop-strip-left">
+              <div class="drop-icon">📦</div>
+              <div>
+                <div class="drop-title">拖放文件或整个文件夹到这里，零拷贝直发</div>
+                <div class="drop-hint">支持断点续传 · 保留目录结构 · 全局快捷键 <kbd>Ctrl+Alt+S</kbd> 随时秒发剪贴板</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-primary" id="pickFilesBtn">选文件</button>
+              <button class="btn btn-secondary" id="pickFolderBtn">📂 传文件夹</button>
+              <button class="btn btn-secondary" id="pickImagesBtn">🖼️ 发图片</button>
+            </div>
+            <input type="file" id="fileInput" multiple hidden />
+            <input type="file" id="folderInput" webkitdirectory directory multiple hidden />
+            <input type="file" id="imageInput" accept="image/*" multiple hidden />
+          </div>
+
+          <!-- Pasted Screenshot Preview -->
+          <div class="paste-preview" id="pastePreview" style="display:none;">
+            <img id="pastePreviewImg" alt="粘贴图片预览" />
+            <div style="flex:1;min-width:0;">
+              <div style="font-weight:600;font-size:13px;" id="pastePreviewName">剪贴板截图.png</div>
+              <div style="font-size:12px;color:var(--text-muted);" id="pastePreviewSize"></div>
+            </div>
+            <button class="btn btn-primary btn-sm" id="sendPastedImgBtn">立即发送图片</button>
+            <button class="btn btn-secondary btn-sm" id="cancelPastedImgBtn">取消</button>
+          </div>
+
+          <!-- Text / Clipboard Input -->
+          <div class="composer-input-row">
+            <textarea
+              id="textInput"
+              class="composer-textarea"
+              placeholder="输入文字、链接、代码片段发给鸿蒙手机… (Ctrl+Enter 发送 · Ctrl+V 直接粘贴截图)"
+              rows="2"
+            ></textarea>
+            <div class="composer-actions">
+              <button class="btn btn-secondary" id="sendClipboardBtn" title="读取并发送 Windows 剪贴板文字">📋 发剪贴板</button>
+              <button class="btn btn-primary" id="sendTextBtn">发送文字</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Active Transfer Queue -->
+        <section class="transfers-panel" id="transfersPanel" style="display:none;"></section>
+
+        <!-- Shared Feed -->
+        <section style="display:flex;flex-direction:column;gap:12px;">
+          <div class="feed-toolbar">
+            <div class="filter-tabs" id="filterTabs">
+              <button class="filter-tab active" data-filter="all">全部动态</button>
+              <button class="filter-tab" data-filter="file">文件</button>
+              <button class="filter-tab" data-filter="image">图片</button>
+              <button class="filter-tab" data-filter="text">文字</button>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="clearFeedBtn">清空列表</button>
+          </div>
+
+          <div class="feed-list" id="feedList">
+            <div class="empty-state">
+              <div class="emoji">🚀</div>
+              <div style="font-weight:600;margin-bottom:4px;">还没有传输记录</div>
+              <div style="font-size:12.5px;">用鸿蒙手机扫描左侧二维码，或直接拖放文件/文件夹、按 Ctrl+V 粘贴截图开始互传</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Full-window Drag Overlay -->
+  <div class="drag-overlay" id="dragOverlay">
+    <div class="drag-overlay-box">
+      <div style="font-size:42px;margin-bottom:8px;">⚡</div>
+      <div style="font-size:18px;font-weight:700;">松开鼠标零拷贝极速发送</div>
+      <div style="font-size:13px;color:var(--text-muted);margin-top:4px;">支持多文件、图片与整个文件夹（自动保留目录结构）</div>
+    </div>
+  </div>
+
+  <!-- Inbound File Confirmation Modal -->
+  <div class="modal-backdrop" id="approvalModal">
+    <div class="modal-box">
+      <div class="modal-title">
+        <span>📥 收到文件传输请求</span>
+        <span class="pill pill-blue" id="approvalPlatform">HarmonyOS</span>
+      </div>
+      <div style="font-size:13.5px;color:var(--text-secondary);">
+        设备 <strong id="approvalSender">鸿蒙设备</strong> 请求发送以下文件（共 <strong id="approvalTotalSize">0 B</strong>）：
+      </div>
+      <div id="approvalFileList" style="max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;"></div>
+      <label class="toggle-row" style="cursor:pointer;">
+        <span style="font-size:13px;">本次会话始终信任此设备（后续免确认）</span>
+        <input type="checkbox" id="approvalTrustChk" checked />
+      </label>
+      <div class="modal-footer">
+        <button class="btn btn-danger" id="rejectTransferBtn">拒绝</button>
+        <button class="btn btn-primary" id="acceptTransferBtn">接受并保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal-box" style="max-width:520px;max-height:88vh;overflow-y:auto;">
+      <div class="modal-title">
+        <span>⚙️ 设置、安全与快捷联动</span>
+        <button class="icon-btn" id="closeSettingsBtn">✕</button>
+      </div>
+      <div class="form-group">
+        <label>本机显示名称</label>
+        <input type="text" id="setDeviceName" class="form-input" />
+      </div>
+      <div class="form-group">
+        <label>文件接收保存目录</label>
+        <input type="text" id="setSaveDir" class="form-input" />
+      </div>
+      <label class="toggle-row">
+        <div>
+          <div style="font-weight:600;font-size:13px;">收到手机文字自动写入 Windows 剪贴板</div>
+          <div style="font-size:11.5px;color:var(--text-muted);">收到验证码或链接后直接 Ctrl+V 即可使用</div>
+        </div>
+        <input type="checkbox" id="setAutoCopyText" />
+      </label>
+      <label class="toggle-row" id="contextMenuSettingRow" style="display:none;">
+        <div>
+          <div style="font-weight:600;font-size:13px;">资源管理器右键「用 LanDrop 局传发送」</div>
+          <div style="font-size:11.5px;color:var(--text-muted);">右键任意文件或文件夹零拷贝直发（无需管理员权限）</div>
+        </div>
+        <input type="checkbox" id="setContextMenu" />
+      </label>
+      <label class="toggle-row">
+        <div>
+          <div style="font-weight:600;font-size:13px;">启用 PIN 码配对验证</div>
+          <div style="font-size:11.5px;color:var(--text-muted);">首次连接需 PIN 或扫码，已记住设备自动免密重连</div>
+        </div>
+        <input type="checkbox" id="setRequirePin" />
+      </label>
+      <label class="toggle-row">
+        <div>
+          <div style="font-weight:600;font-size:13px;">接收文件前弹窗确认</div>
+          <div style="font-size:11.5px;color:var(--text-muted);">未信任设备发文件需手动点接受</div>
+        </div>
+        <input type="checkbox" id="setRequireConfirm" />
+      </label>
+
+      <!-- Remembered Devices -->
+      <div class="form-group">
+        <label>已记住的免密设备</label>
+        <div id="rememberedDevicesList" style="display:flex;flex-direction:column;gap:6px;max-height:130px;overflow-y:auto;"></div>
+      </div>
+
+      <div style="font-size:12px;color:var(--text-muted);background:var(--bg-subtle);padding:10px 12px;border-radius:10px;">
+        ⚡ 桌面版全局快捷键：<code>Ctrl+Alt+S</code> 可在任意软件中一键发送当前剪贴板文字或截图。
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="cancelSettingsBtn">取消</button>
+        <button class="btn btn-primary" id="saveSettingsBtn">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pickup Code Modal -->
+  <div class="modal-backdrop" id="pickupModal">
+    <div class="modal-box" style="max-width:480px;">
+      <div class="modal-title">
+        <span>🎫 局域网临时取件码</span>
+        <button class="icon-btn" id="closePickupModalBtn">✕</button>
+      </div>
+      <div style="font-size:12.5px;color:var(--text-muted);">
+        同 Wi-Fi 下任何手机/电脑打开 <strong id="pickupPortalUrl" style="color:var(--primary);"></strong> 输入 4 位取件码即可免装下载，退出软件后自动失效。
+      </div>
+      <div id="pickupList" style="display:flex;flex-direction:column;gap:8px;max-height:240px;overflow-y:auto;"></div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="copyPickupPortalBtn">📋 复制取件页链接</button>
+        <button class="btn btn-primary" id="newPickupFileBtn">➕ 选文件生成取件码</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Enlarged QR Modal -->
+  <div class="modal-backdrop" id="qrModal">
+    <div class="modal-box" style="max-width:360px;align-items:center;text-align:center;">
+      <div class="modal-title" style="width:100%;">
+        <span>📱 鸿蒙扫码直连</span>
+        <button class="icon-btn" id="closeQrModalBtn">✕</button>
+      </div>
+      <div style="background:#fff;padding:12px;border-radius:16px;box-shadow:var(--shadow-sm);">
+        <img id="qrModalImg" style="width:240px;height:240px;display:block;" alt="二维码" />
+      </div>
+      <div style="font-size:13px;word-break:break-all;color:var(--primary);font-weight:600;" id="qrModalUrl"></div>
+      <div style="font-size:12px;color:var(--text-muted);">支持 LanDrop 鸿蒙原生端扫码，或直接用手机浏览器扫码免装使用</div>
+    </div>
+  </div>
+
+  <!-- Media Preview Modal (Image / Video / Audio / PDF) -->
+  <div class="modal-backdrop" id="lightboxModal">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:12px;max-width:92vw;">
+      <div id="lightboxBody" style="display:flex;justify-content:center;align-items:center;"></div>
+      <div style="display:flex;gap:10px;">
+        <a id="lightboxDownload" class="btn btn-primary" download>下载原文件</a>
+        <button class="btn btn-secondary" id="closeLightboxBtn">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Remote Peer PIN Pair Modal (for Windows -> Windows P2P) -->
+  <div class="modal-backdrop" id="peerPinModal">
+    <div class="modal-box" style="max-width:380px;">
+      <div class="modal-title">
+        <span>🔐 配对目标电脑</span>
+        <button class="icon-btn" id="closePeerPinBtn">✕</button>
+      </div>
+      <div style="font-size:13px;color:var(--text-secondary);">
+        向 <strong id="peerPinTargetName">对方电脑</strong> 首次发送需要输入对方屏幕显示的 4 位 PIN 码（配对一次后自动记住）：
+      </div>
+      <input type="tel" maxlength="6" id="peerPinInput" class="pin-input-big" placeholder="0000" />
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="cancelPeerPinBtn">取消</button>
+        <button class="btn btn-primary" id="confirmPeerPinBtn">验证并发送</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Peer by IP Modal -->
+  <div class="modal-backdrop" id="addPeerModal">
+    <div class="modal-box" style="max-width:400px;">
+      <div class="modal-title">
+        <span>➕ 手动添加局域网设备</span>
+        <button class="icon-btn" id="closeAddPeerBtn">✕</button>
+      </div>
+      <div style="font-size:12.5px;color:var(--text-muted);">
+        输入另一台 Windows 电脑或鸿蒙设备的局域网 IP（支持跨子网/二级路由直连）：
+      </div>
+      <div style="display:flex;gap:8px;">
+        <input type="text" id="addPeerIp" class="form-input" style="flex:2;" placeholder="如 192.168.1.20" />
+        <input type="number" id="addPeerPort" class="form-input" style="flex:1;" value="45889" />
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="cancelAddPeerBtn">取消</button>
+        <button class="btn btn-primary" id="confirmAddPeerBtn">探测并添加</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+# ===== OS & IDE =====
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# ===== Windows Build & Dependencies =====
+windows/node_modules/
+windows/dist/
+windows/package-lock.json
+*.log
+npm-debug.log*
+
+# ===== HarmonyOS / Huawei Local & Signing Files (NEVER commit) =====
+harmonyos/build-profile.json5
+harmonyos/local.properties
+harmonyos/.hvigor/
+harmonyos/.idea/
+harmonyos/oh_modules/
+harmonyos/entry/build/
+harmonyos/entry/.preview/
+harmonyos/entry/oh_modules/
+harmonyos/hvigor/
+*.cer
+*.p7b
+*.p12
+*.keystore
+*.jks
+*.hap
+*.app
+*.hsp

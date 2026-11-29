@@ -1,0 +1,77 @@
+{
+  "name": "landrop-windows",
+  "version": "2.0.0",
+  "description": "LanDrop (局传) v2.0 - Windows & HarmonyOS 极致轻量化局域网文件、文件夹、文字、图片极速传输软件",
+  "author": "LanDrop",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "start:headless": "node src/server.js --no-open",
+    "test": "node test/e2e.test.js",
+    "electron": "electron .",
+    "build:exe": "electron-builder --win nsis --x64",
+    "build:all": "electron-builder --win nsis portable --x64"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.landrop.desktop",
+    "productName": "LanDrop",
+    "copyright": "Copyright © 2026 LanDrop",
+    "compression": "maximum",
+    "afterPack": "electron/afterPack.js",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "public/**/*",
+      "electron/**/*",
+      "build/icon.png",
+      "build/tray.png",
+      "package.json",
+      "!electron/afterPack.js",
+      "!test/**",
+      "!tray/**",
+      "!*.bat"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false,
+      "artifactName": "LanDrop-Setup-${version}.${ext}",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "LanDrop 局传",
+      "runAfterFinish": true,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "language": "2052",
+      "installerLanguages": [
+        "zh_CN",
+        "en_US"
+      ]
+    }
+  }
+}

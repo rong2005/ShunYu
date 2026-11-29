@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LanDrop 局传 — 局域网取件码快享</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="mobile-shell" style="padding:20px 14px;">
+    <div class="pin-gate-card" style="margin:24px 0 16px;">
+      <div style="font-size:40px;">🎫</div>
+      <div style="font-size:20px;font-weight:700;">LanDrop 局域网取件</div>
+      <div style="font-size:13px;color:var(--text-muted);">输入电脑端生成的 4 位取件码，免装软件高速直下</div>
+      <input type="tel" inputmode="numeric" maxlength="6" id="codeInput" class="pin-input-big" placeholder="0000" />
+      <div id="codeErr" style="color:var(--danger);font-size:12.5px;min-height:18px;"></div>
+      <button class="btn btn-primary" id="lookupBtn" style="padding:12px;font-size:15px;">查询并取件</button>
+    </div>
+
+    <div id="resultCard" class="composer-card" style="display:none;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong id="resultTitle">取件文件</strong>
+        <span class="pill pill-green" id="resultSize"></span>
+      </div>
+      <div id="resultList" class="msg-file-list"></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+      function fmt(b) {
+        if (!b || b <= 0) return '0 B';
+        const u = ['B','KB','MB','GB'];
+        const i = Math.min(3, Math.floor(Math.log(b) / Math.log(1024)));
+        return (b / Math.pow(1024, i)).toFixed(i === 0 ? 0 : 1) + ' ' + u[i];
+      }
+      async function lookup(code) {
+        $('codeErr').textContent = '';
+        $('resultCard').style.display = 'none';
+        const c = String(code || '').trim();
+        if (!c) return;
+        const res = await fetch('/api/pickup/' + encodeURIComponent(c));
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          $('codeErr').textContent = data.error || '取件码无效或已过期';
+          return;
+        }
+        const p = data.pickup;
+        $('resultTitle').textContent = `取件码 ${p.code}（共 ${p.files.length} 个文件）`;
+        $('resultSize').textContent = fmt(p.totalSize);
+        $('resultList').innerHTML = p.files.map((f) => `
+          <div class="msg-file-row">
+            <div style="min-width:0;flex:1;">
+              <div class="msg-file-name">${f.relativePath || f.name}</div>
+              <div class="msg-file-size">${fmt(f.size)}</div>
+            </div>
+            <div class="msg-actions">
+              ${f.previewKind && f.previewKind !== 'none' ? `<a class="btn btn-secondary btn-sm" href="${f.downloadUrl}?inline=1" target="_blank">在线看</a>` : ''}
+              <a class="btn btn-primary btn-sm" href="${f.downloadUrl}" download>下载</a>
+            </div>
+          </div>
+        `).join('');
+        $('resultCard').style.display = 'flex';
+      }
+      $('lookupBtn').addEventListener('click', () => lookup($('codeInput').value));
+      $('codeInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') lookup($('codeInput').value); });
+      const initCode = new URLSearchParams(location.search).get('code');
+      if (initCode) {
+        $('codeInput').value = initCode;
+        lookup(initCode);
+      }
+    })();
+  </script>
+</body>
+</html>
