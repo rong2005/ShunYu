@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LanDrop 局传 — 隐私政策</title>
+  <style>
+    :root { --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --muted: #475569; --accent: #0a59f7; --border: #e2e8f0; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif; background: var(--bg); color: var(--text); line-height: 1.75; }
+    .wrap { max-width: 760px; margin: 28px auto; padding: 0 18px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 28px 24px; box-shadow: 0 4px 20px rgba(15,23,42,0.04); }
+    h1 { font-size: 24px; margin: 0 0 8px; color: var(--text); }
+    .meta { font-size: 13px; color: var(--muted); margin-bottom: 22px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+    h2 { font-size: 17px; margin: 22px 0 8px; color: var(--accent); }
+    p, li { font-size: 14.5px; color: #334155; }
+    ul { padding-left: 20px; }
+    .badge { display: inline-block; background: #ebf3ff; color: var(--accent); padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    footer { margin-top: 24px; font-size: 12.5px; color: var(--muted); text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <span class="badge">纯局域网 · 零云端采集</span>
+      <h1>LanDrop 局传 隐私政策</h1>
+      <div class="meta">
+        应用名称：LanDrop 局传 ｜ 应用包名：com.rong2005.landrop ｜ 开发者：个人开发者（rong2005）<br />
+        更新日期：2026 年 11 月 29 日 ｜ 生效日期：2026 年 11 月 29 日
+      </div>
+
+      <p>感谢您使用 <strong>LanDrop 局传</strong>（以下简称“本应用”）。我们高度重视您的个人信息与隐私安全。本应用是一款纯粹的本地局域网点对点（P2P）文件与文本传输工具，<strong>不包含任何远程云端服务器、不接入第三方广告或统计 SDK、不收集或上传您的任何个人身份信息</strong>。</p>
+
+      <h2>一、我们如何处理您的信息</h2>
+      <ul>
+        <li><strong>文件、照片、视频与文本数据：</strong>仅在您主动选择并点击发送后，通过当前本地局域网（Wi-Fi）直接传输至您指定的目标设备（需经扫码或 4 位 PIN 码配对授权）。数据绝不会上传至任何第三方服务器。</li>
+        <li><strong>设备名称与本地随机标识：</strong>本应用会在您设备本地存储一个随机生成的设备标识（用于避免局域网重复发现）及您自定义的显示名称，以及您主动连接过的局域网主机 IP 与临时配对令牌。您可随时在“设置”中一键清除配对缓存，或卸载本应用以彻底删除全部本地存储数据。</li>
+        <li><strong>剪贴板内容：</strong>仅在您主动点击系统安全控件（PasteButton 粘贴按钮）或点击“一键复制”时读取/写入剪贴板，绝不在后台静默读取剪贴板。</li>
+      </ul>
+
+      <h2>二、权限使用说明</h2>
+      <ul>
+        <li><code>ohos.permission.INTERNET</code>：用于在局域网内与您配对的电脑或鸿蒙设备建立 TCP/HTTP/WebSocket 本地连接，传输文件、图片、视频与文字。</li>
+        <li><code>ohos.permission.GET_NETWORK_INFO</code> 与 <code>ohos.permission.GET_WIFI_INFO</code>：用于识别当前 Wi-Fi 局域网网段，以便发现同一局域网中运行 LanDrop 的设备。我们不会收集、上传或记录您的 Wi-Fi 名称（SSID）、MAC 地址或地理位置。</li>
+        <li><strong>系统选择器与扫码能力：</strong>选择照片/视频、选择文件、扫描配对二维码均通过 HarmonyOS 系统安全组件（PhotoViewPicker、DocumentViewPicker、ScanKit、PasteButton）按次授权完成，无需申请敏感存储或相机常驻权限。</li>
+      </ul>
+
+      <h2>三、数据共享与第三方 SDK</h2>
+      <p>本应用不集成任何第三方统计、推送、广告或商业 SDK，不向任何第三方共享、转让或公开披露您的个人数据。</p>
+
+      <h2>四、未成年人保护</h2>
+      <p>本应用不针对未成年人提供账户注册或联网社交服务，不收集未成年人任何个人信息。</p>
+
+      <h2>五、联系我们</h2>
+      <p>如您对本隐私政策有任何疑问、意见或建议，可通过项目开源主页提交反馈：<br />
+      GitHub 仓库：<a href="https://github.com/rong2005/LanDrop">https://github.com/rong2005/LanDrop</a></p>
+    </div>
+    <footer>LanDrop 局传 · 开源 MIT 协议</footer>
+  </div>
+</body>
+</html>
