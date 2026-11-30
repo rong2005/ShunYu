@@ -7,11 +7,11 @@
 一款专为 **Windows**、**HarmonyOS NEXT（纯血鸿蒙）** 与 **Android** 打造的极致轻量化局域网满速互传工具。  
 零公网中转 · 零广告追踪 · 免注册登录 · 单 TCP 流跑满 Wi-Fi / 千兆局域网带宽
 
-[![Release](https://img.shields.io/github/v/release/rong2005/LanDrop?label=%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC&color=0A59F7)](https://github.com/rong2005/LanDrop/releases)
+[![Release](https://img.shields.io/github/v/release/rong2005/ShunYu?label=%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC&color=0A59F7)](https://github.com/rong2005/ShunYu/releases)
 [![License](https://img.shields.io/badge/License-MIT-10B981.svg)](./LICENSE)
 [![Platforms](https://img.shields.io/badge/Platform-Windows%20%7C%20HarmonyOS%20NEXT%20%7C%20Android-2563EB.svg)](#%E4%B8%89%E7%AB%AF%E6%9E%81%E8%87%B4%E8%BD%BB%E9%87%8F%E4%BD%93%E7%A7%AF)
 
-[📥 下载最新安装包 (Releases)](https://github.com/rong2005/LanDrop/releases/latest) · [📖 协议规范](./docs/PROTOCOL.md) · [🔒 隐私政策](https://rong2005.github.io/LanDrop/privacy.html)
+[📥 下载最新安装包 (Releases)](https://github.com/rong2005/ShunYu/releases/latest) · [📖 协议规范](./docs/PROTOCOL.md) · [🔒 隐私政策](https://rong2005.github.io/ShunYu/privacy.html)
 
 </div>
 
