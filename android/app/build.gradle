@@ -1,0 +1,32 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.rong2005.shunyu'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.rong2005.shunyu"
+        minSdk 24
+        targetSdk 34
+        versionCode 3000001
+        versionName "3.0.1"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+}
+
+dependencies {
+    implementation 'com.google.zxing:core:3.5.3'
+}

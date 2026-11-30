@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="ShunYuTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#F1F3F5</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">#FFFFFF</item>
+        <item name="android:windowBackground">#F1F3F5</item>
+        <item name="android:colorPrimary">#0A59F7</item>
+        <item name="android:colorPrimaryDark">#0847C8</item>
+        <item name="android:colorAccent">#0A59F7</item>
+    </style>
+
+    <style name="ShunYuScanTheme" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">#000000</item>
+        <item name="android:navigationBarColor">#000000</item>
+        <item name="android:windowBackground">#000000</item>
+    </style>
+</resources>

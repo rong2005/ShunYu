@@ -7,7 +7,8 @@
 | 平台 | 构建产物 | 体积 | 依赖要求 |
 | --- | --- | --- | --- |
 | **Windows 安装包** | `ShunYu-Setup-3.0.1.exe` | **~162 KB**（核心主程序 193 KB） | Windows 10/11 原生运行（复用系统 .NET 4.8 与 Edge 窗口） |
-| **HarmonyOS NEXT** | `harmonyos-default-signed.app` | **~190 KB** | HarmonyOS 5.0+ (API 12+)，零第三方依赖 |
+| **HarmonyOS NEXT** | `ShunYu-3.0.1-release-signed.app` | **~200 KB** | HarmonyOS 5.0+ (API 12+)，零第三方依赖 |
+| **Android 安装包** | `ShunYu-Android-3.0.1.apk` | **~369 KB** | Android 7.0 – 15（纯原生 Java + 离线扫码，零 Google Play 依赖） |
 | **手机免装 Web 端** | 内置 `/m` 与取件码页 `/p` | 随 Windows 内置 | 任意手机浏览器扫码即用 |
 
 ---
@@ -53,6 +54,16 @@ landrop/
         ├── model/                  # 协议数据模型
         ├── service/                # DiscoveryService / TransferClient (Raw TCP + 分片 + requestInStream) / LocalReceiveService
         └── pages/Index.ets         # ArkUI 原生界面（发现 / 扫码 / 取件码 / 快传 / 免权 PasteButton / 视频流式播放 / 设置）
+└── android/                        # Android 7.0+ (API 24–34) 超轻原生 Java 工程（与鸿蒙端 100% 功能对齐）
+    ├── build-apk.ps1               # 一键编译打包 369 KB Release APK (aapt2 + javac + d8 + zipalign + apksigner)
+    └── app/src/main/java/com/rong2005/shunyu/
+        ├── DiscoveryService.java   # 三层局域网发现 + 跨子网深度扫描 + 反向 announce
+        ├── TransferClient.java     # 单 TCP 512KB 满速流式直传 + 断点续传 + 零内存下载
+        ├── SimpleWebSocketClient.java # 零依赖 RFC 6455 WebSocket 客户端
+        ├── LocalReceiveService.java   # 本机 TCP 45889 接收服务
+        ├── PublicFileHelper.java   # 系统公共 Download/瞬羽 导出 + 文件管理另存与系统打开
+        ├── QrScanActivity.java     # 离线相机扫码 + 相册识码
+        └── MainActivity.java       # 与鸿蒙端一致的三标签界面、隐私合规弹窗、流式视频播放与系统分享接入
 ```
 
 ---

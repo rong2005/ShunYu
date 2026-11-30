@@ -31,3 +31,13 @@ harmonyos/hvigor/
 *.hap
 *.app
 *.hsp
+
+# ===== Android Build Artifacts =====
+android/build/
+android/dist/
+android/.gradle/
+android/local.properties
+android/app/build/
+*.apk
+*.aab
+
