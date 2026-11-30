@@ -110,7 +110,7 @@ namespace LanDrop
         private ContextMenuStrip BuildMenu()
         {
             var menu = new ContextMenuStrip();
-            menu.Items.Add("打开 LanDrop 主界面", null, (s, e) => OpenAppWindow());
+            menu.Items.Add("打开 瞬羽 主界面", null, (s, e) => OpenAppWindow());
             menu.Items.Add("⚡ 立即发送剪贴板 (Ctrl+Alt+S)", null, (s, e) => SendClipboardViaHotkey());
             menu.Items.Add("打开文件保存目录", null, (s, e) =>
             {
@@ -120,7 +120,7 @@ namespace LanDrop
             menu.Items.Add("复制手机扫码链接", null, (s, e) =>
             {
                 RunOnSta(() => Clipboard.SetText(_server.LanUrl));
-                NotifyBalloon("LanDrop 局传", "已复制连接地址：" + _server.LanUrl);
+                NotifyBalloon("瞬羽", "已复制连接地址：" + _server.LanUrl);
             });
             menu.Items.Add(new ToolStripSeparator());
 
@@ -132,14 +132,14 @@ namespace LanDrop
             };
             menu.Items.Add(autoCopyItem);
 
-            var ctxItem = new ToolStripMenuItem("资源管理器右键「用 LanDrop 发送」") { CheckOnClick = true, Checked = _server.Config.contextMenuEnabled };
+            var ctxItem = new ToolStripMenuItem("资源管理器右键「用 瞬羽 发送」") { CheckOnClick = true, Checked = _server.Config.contextMenuEnabled };
             ctxItem.Click += (s, e) =>
             {
                 bool ok = SetContextMenu(ctxItem.Checked);
                 _server.Config.contextMenuEnabled = ok;
                 ctxItem.Checked = ok;
                 ConfigManager.Save(_server.Config);
-                NotifyBalloon("LanDrop 局传", ok ? "已添加到 Windows 右键菜单" : "已移除右键菜单");
+                NotifyBalloon("瞬羽", ok ? "已添加到 Windows 右键菜单" : "已移除右键菜单");
             };
             menu.Items.Add(ctxItem);
 
@@ -150,7 +150,7 @@ namespace LanDrop
             menu.Items.Add(startupItem);
 
             menu.Items.Add(new ToolStripSeparator());
-            menu.Items.Add("退出 LanDrop", null, (s, e) => ExitApp());
+            menu.Items.Add("退出 瞬羽", null, (s, e) => ExitApp());
             return menu;
         }
 
@@ -214,18 +214,18 @@ namespace LanDrop
             {
                 string name = "快捷截图_" + DateTime.Now.ToString("HHmmss") + ".png";
                 _server.SendLocalImageBytesAsync(pngBytes, name, new List<string> { "all" });
-                NotifyBalloon("LanDrop 快捷键快传", "已发送剪贴板截图至已连接/已发现设备");
+                NotifyBalloon("瞬羽 快捷键快传", "已发送剪贴板截图至已连接/已发现设备");
             }
             else if (!string.IsNullOrWhiteSpace(text))
             {
                 _server.SendLocalTextAsync(text, new List<string> { "all" });
                 string prev = text.Trim();
                 if (prev.Length > 40) prev = prev.Substring(0, 40) + "…";
-                NotifyBalloon("LanDrop 快捷键快传", "已发送剪贴板文字：" + prev);
+                NotifyBalloon("瞬羽 快捷键快传", "已发送剪贴板文字：" + prev);
             }
             else
             {
-                NotifyBalloon("LanDrop 局传", "当前剪贴板为空，没有可发送的文字或截图");
+                NotifyBalloon("瞬羽", "当前剪贴板为空，没有可发送的文字或截图");
             }
         }
 
@@ -257,13 +257,13 @@ namespace LanDrop
                     Task.Run(() =>
                     {
                         p.WaitForExit();
-                        NotifyBalloon("LanDrop 防火墙已放行", "已允许所有网络（专用/公用）访问 45888/45889 端口");
+                        NotifyBalloon("瞬羽 防火墙已放行", "已允许所有网络（专用/公用）访问 45888/45889 端口");
                     });
                 }
             }
             catch
             {
-                MessageBox.Show("防火墙放行被取消，请点击管理员权限提示中的「是」。", "LanDrop 局传", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("防火墙放行被取消，请点击管理员权限提示中的「是」。", "瞬羽", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
@@ -296,7 +296,7 @@ namespace LanDrop
             var res = await _server.SendLocalPathsMultiPeerAsync(paths, new List<string> { "all" }, "所有已连接设备");
             if (res != null)
             {
-                NotifyBalloon("LanDrop 零拷贝快传", "已极速推送 " + res["fileCount"] + " 个文件，等待对方接收");
+                NotifyBalloon("瞬羽 零拷贝快传", "已极速推送 " + res["fileCount"] + " 个文件，等待对方接收");
                 OpenAppWindow();
             }
         }
@@ -410,7 +410,7 @@ namespace LanDrop
                     {
                         using (var k = Registry.CurrentUser.CreateSubKey(r))
                         {
-                            k.SetValue("", "用 LanDrop 局传发送");
+                            k.SetValue("", "用 瞬羽 发送");
                             k.SetValue("Icon", exe);
                         }
                         using (var cmd = Registry.CurrentUser.CreateSubKey(r + @"\command"))
@@ -534,7 +534,7 @@ namespace LanDrop
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show("LanDrop 启动失败（端口 " + config.port + " 可能已被占用）：\n" + ex.Message, "LanDrop 局传", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show("瞬羽 启动失败（端口 " + config.port + " 可能已被占用）：\n" + ex.Message, "瞬羽", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
             finally

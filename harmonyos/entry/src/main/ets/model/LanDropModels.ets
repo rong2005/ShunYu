@@ -138,6 +138,17 @@ export interface ParsedQrTarget {
   pin: string;
 }
 
+export interface ReceivedFileItem {
+  id: string;
+  name: string;
+  size: number;
+  localPath: string;
+  publicPath: string;
+  locationLabel: string;
+  source: string;
+  savedAt: number;
+}
+
 export function formatBytes(bytes: number): string {
   if (!bytes || bytes <= 0) {
     return '0 B';

@@ -25,6 +25,6 @@ Write-Host "[2/2] 使用 NSIS LZMA 打包安装程序 ..."
 & $makensis /INPUTCHARSET UTF8 /V2 "$root\installer\landrop.nsi"
 if ($LASTEXITCODE -ne 0) { throw "NSIS 打包失败" }
 
-$setupPath = Join-Path $root "dist\LanDrop-Setup-3.0.0.exe"
+$setupPath = Join-Path $root "dist\ShunYu-Setup-3.0.1.exe"
 $setupSize = [math]::Round((Get-Item $setupPath).Length / 1KB, 1)
 Write-Host "[完成] 安装包已生成: $setupPath ($setupSize KB)"

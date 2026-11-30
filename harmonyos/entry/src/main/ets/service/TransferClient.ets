@@ -12,6 +12,7 @@ import {
   PairResponse,
   PeerDevice,
   PickupResponse,
+  ReceivedFileItem,
   SavedHostProfile,
   TransferInfo,
   TransferProgressState,
@@ -78,6 +79,56 @@ export class TransferClient {
     if (id.length > 0) {
       this.deviceId = id;
     }
+  }
+
+  public async isPrivacyAccepted(ctx: common.UIAbilityContext): Promise<boolean> {
+    try {
+      const store = await preferences.getPreferences(ctx, PREFS_NAME);
+      return Boolean(await store.get('privacyAccepted', false));
+    } catch {
+      return false;
+    }
+  }
+
+  public async setPrivacyAccepted(ctx: common.UIAbilityContext, accepted: boolean): Promise<void> {
+    try {
+      const store = await preferences.getPreferences(ctx, PREFS_NAME);
+      await store.put('privacyAccepted', accepted);
+      await store.flush();
+    } catch {}
+  }
+
+  public async loadReceivedFiles(ctx: common.UIAbilityContext): Promise<ReceivedFileItem[]> {
+    try {
+      const store = await preferences.getPreferences(ctx, PREFS_NAME);
+      const raw: string = String(await store.get('receivedFilesJson', '[]'));
+      const parsed = JSON.parse(raw) as ReceivedFileItem[];
+      if (!Array.isArray(parsed)) {
+        return [];
+      }
+      return parsed.filter((item: ReceivedFileItem) => {
+        try {
+          if (item.publicPath && fileIo.accessSync(item.publicPath)) {
+            return true;
+          }
+          if (item.localPath && fileIo.accessSync(item.localPath)) {
+            return true;
+          }
+        } catch {}
+        return false;
+      });
+    } catch {
+      return [];
+    }
+  }
+
+  public async saveReceivedFiles(ctx: common.UIAbilityContext, list: ReceivedFileItem[]): Promise<void> {
+    try {
+      const store = await preferences.getPreferences(ctx, PREFS_NAME);
+      const trimmed: ReceivedFileItem[] = list.slice(0, 60);
+      await store.put('receivedFilesJson', JSON.stringify(trimmed));
+      await store.flush();
+    } catch {}
   }
 
   public async getOrCreateDeviceId(ctx: common.UIAbilityContext): Promise<string> {
@@ -851,7 +902,8 @@ export class TransferClient {
     if (!fileIo.accessSync(saveDir)) {
       fileIo.mkdirSync(saveDir, true);
     }
-    const targetPath: string = `${saveDir}/${fileName}`;
+    const safeName: string = fileName.replace(/[\\/:*?"<>|]/g, '_');
+    const targetPath: string = `${saveDir}/${safeName}`;
     const out = fileIo.openSync(targetPath, fileIo.OpenMode.CREATE | fileIo.OpenMode.WRITE_ONLY | fileIo.OpenMode.TRUNC);
     const dlClient = http.createHttp();
     try {
@@ -892,7 +944,8 @@ export class TransferClient {
     for (let i = 0; i < transfer.files.length; i++) {
       const f: FileItemInfo = transfer.files[i];
       const url: string = this.getAuthMediaUrl(`/api/transfer/${transfer.transferId}/download/${i}`);
-      const targetPath: string = `${saveDir}/${f.name}`;
+      const safeName: string = f.name.replace(/[\\/:*?"<>|]/g, '_');
+      const targetPath: string = `${saveDir}/${safeName}`;
       const out = fileIo.openSync(targetPath, fileIo.OpenMode.CREATE | fileIo.OpenMode.WRITE_ONLY | fileIo.OpenMode.TRUNC);
       const dlClient = http.createHttp();
       let fileReceived: number = 0;

@@ -1,12 +1,13 @@
-# ⚡ LanDrop 局传 — 超轻量 Windows & HarmonyOS NEXT 局域网满速互传
+# 🪶 瞬羽（ShunYu）— 超轻量 Windows & HarmonyOS NEXT 局域网满速互传
 
+**「轻若蜂鸟之羽，瞬息局域直达」**  
 一款专为 **Windows** 与 **HarmonyOS NEXT（纯血鸿蒙）** 打造的极致轻量化局域网文件、文件夹、视频、图片与剪贴板互传工具。  
 **零公网中转、零第三方重依赖、免登录、跑满局域网带宽**，同时支持 **Windows ⇄ 鸿蒙**、**Windows ⇄ Windows 同端直传** 以及 **多端并发群发**。
 
 | 平台 | 构建产物 | 体积 | 依赖要求 |
 | --- | --- | --- | --- |
-| **Windows 安装包** | `LanDrop-Setup-3.0.0.exe` | **~162 KB**（核心主程序 193 KB） | Windows 10/11 原生运行（复用系统 .NET 4.8 与 Edge 窗口） |
-| **HarmonyOS NEXT** | `entry-default-signed.hap` | **~175 KB**（未签名 ~135 KB） | HarmonyOS 5.0+ (API 12+)，零第三方依赖 |
+| **Windows 安装包** | `ShunYu-Setup-3.0.1.exe` | **~162 KB**（核心主程序 193 KB） | Windows 10/11 原生运行（复用系统 .NET 4.8 与 Edge 窗口） |
+| **HarmonyOS NEXT** | `harmonyos-default-signed.app` | **~190 KB** | HarmonyOS 5.0+ (API 12+)，零第三方依赖 |
 | **手机免装 Web 端** | 内置 `/m` 与取件码页 `/p` | 随 Windows 内置 | 任意手机浏览器扫码即用 |
 
 ---
